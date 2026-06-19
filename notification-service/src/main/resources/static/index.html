@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>PCB Notification Center</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+            --bg-main: #080b12;
+            --bg-panel: rgba(17, 24, 39, 0.82);
+            --bg-card: rgba(30, 41, 59, 0.92);
+            --border-soft: rgba(148, 163, 184, 0.22);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --blue: #38bdf8;
+            --green: #22c55e;
+            --yellow: #facc15;
+            --red: #ef4444;
+            --shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text-main);
+            background:
+                    radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 34rem),
+                    radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.12), transparent 30rem),
+                    var(--bg-main);
+        }
+
+        .page {
+            width: min(1100px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 48px 0;
+        }
+
+        .hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            padding: 28px;
+            border: 1px solid var(--border-soft);
+            border-radius: 28px;
+            background: var(--bg-panel);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(28px, 4vw, 46px);
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+        }
+
+        .hero p {
+            margin: 14px 0 0;
+            max-width: 620px;
+            color: var(--text-muted);
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .status-card {
+            min-width: 230px;
+            padding: 18px;
+            border-radius: 22px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid var(--border-soft);
+        }
+
+        .status-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: var(--red);
+            box-shadow: 0 0 18px rgba(239, 68, 68, 0.8);
+        }
+
+        .status-dot.connected {
+            background: var(--green);
+            box-shadow: 0 0 18px rgba(34, 197, 94, 0.8);
+        }
+
+        .status-dot.reconnecting {
+            background: var(--yellow);
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.8);
+        }
+
+        .status-title {
+            font-weight: 700;
+        }
+
+        .status-meta {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin: 28px 0 18px;
+        }
+
+        .toolbar h2 {
+            margin: 0;
+            font-size: 22px;
+            letter-spacing: -0.02em;
+        }
+
+        .counter {
+            padding: 8px 12px;
+            border: 1px solid var(--border-soft);
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.72);
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .notifications {
+            display: grid;
+            gap: 14px;
+        }
+
+        .empty {
+            padding: 32px;
+            border: 1px dashed rgba(148, 163, 184, 0.3);
+            border-radius: 24px;
+            color: var(--text-muted);
+            text-align: center;
+            background: rgba(15, 23, 42, 0.42);
+        }
+
+        .notification {
+            display: grid;
+            grid-template-columns: 52px 1fr;
+            gap: 16px;
+            padding: 18px;
+            border-radius: 24px;
+            border: 1px solid var(--border-soft);
+            background: var(--bg-card);
+            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.24);
+            animation: slideIn 260ms ease-out;
+        }
+
+        .notification.success {
+            border-color: rgba(34, 197, 94, 0.34);
+        }
+
+        .notification.warning {
+            border-color: rgba(250, 204, 21, 0.34);
+        }
+
+        .notification.info {
+            border-color: rgba(56, 189, 248, 0.34);
+        }
+
+        .icon {
+            width: 52px;
+            height: 52px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.86);
+            font-size: 25px;
+        }
+
+        .content h3 {
+            margin: 0;
+            font-size: 17px;
+            letter-spacing: -0.01em;
+        }
+
+        .content p {
+            margin: 8px 0 12px;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .pill {
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (max-width: 760px) {
+            .page {
+                padding: 24px 0;
+            }
+
+            .hero {
+                flex-direction: column;
+            }
+
+            .status-card {
+                width: 100%;
+            }
+
+            .toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .notification {
+                grid-template-columns: 44px 1fr;
+            }
+
+            .icon {
+                width: 44px;
+                height: 44px;
+                border-radius: 15px;
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page">
+    <section class="hero">
+        <div>
+            <h1>Центр уведомлений PCB</h1>
+            <p>
+                Real-time панель событий краудфандинга печатных плат.
+                Сервис подключается к WebSocket и показывает новые события из RabbitMQ сразу после публикации.
+            </p>
+        </div>
+
+        <aside class="status-card">
+            <div class="status-row">
+                <span id="statusDot" class="status-dot"></span>
+                <span id="statusText" class="status-title">Disconnected</span>
+            </div>
+            <div id="statusMeta" class="status-meta">
+                Подключение ещё не установлено.
+            </div>
+        </aside>
+    </section>
+
+    <div class="toolbar">
+        <h2>Уведомления</h2>
+        <div id="counter" class="counter">0 событий</div>
+    </div>
+
+    <main id="notifications" class="notifications">
+        <div id="emptyState" class="empty">
+            Пока уведомлений нет. Ожидаем события из RabbitMQ.
+        </div>
+    </main>
+</div>
+
+<script>
+    const WS_URL = "ws://localhost:8084/ws/notifications";
+
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const statusMeta = document.getElementById("statusMeta");
+    const notifications = document.getElementById("notifications");
+    const emptyState = document.getElementById("emptyState");
+    const counter = document.getElementById("counter");
+
+    let socket = null;
+    let reconnectDelay = 1000;
+    let reconnectTimer = null;
+    let totalEvents = 0;
+
+    function connect() {
+        clearReconnectTimer();
+        setStatus("reconnecting", "Reconnecting", "Пробуем подключиться к " + WS_URL);
+
+        socket = new WebSocket(WS_URL);
+
+        socket.onopen = () => {
+            reconnectDelay = 1000;
+            setStatus("connected", "Connected", "WebSocket-соединение активно.");
+        };
+
+        socket.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+
+                if (data.type === "CONNECTED") {
+                    setStatus(
+                        "connected",
+                        "Connected",
+                        "Подключено. Активных соединений: " + data.activeConnections
+                    );
+                    return;
+                }
+
+                addNotification(data);
+            } catch (error) {
+                addNotification({
+                    type: "NOTIFICATION",
+                    eventId: "local-" + Date.now(),
+                    eventType: "client.parse.error",
+                    title: "Ошибка чтения уведомления",
+                    description: "Сервис получил сообщение, но не смог разобрать JSON.",
+                    icon: "⚠️",
+                    level: "warning",
+                    source: "browser",
+                    receivedAt: new Date().toISOString()
+                });
+            }
+        };
+
+        socket.onerror = () => {
+            setStatus("disconnected", "Disconnected", "WebSocket сообщил об ошибке соединения.");
+        };
+
+        socket.onclose = () => {
+            setStatus("disconnected", "Disconnected", "Соединение закрыто. Запускаем переподключение.");
+            scheduleReconnect();
+        };
+    }
+
+    function scheduleReconnect() {
+        clearReconnectTimer();
+
+        const delay = reconnectDelay;
+        reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+
+        setStatus(
+            "reconnecting",
+            "Reconnecting",
+            "Следующая попытка через " + Math.round(delay / 1000) + " сек."
+        );
+
+        reconnectTimer = setTimeout(connect, delay);
+    }
+
+    function clearReconnectTimer() {
+        if (reconnectTimer !== null) {
+            clearTimeout(reconnectTimer);
+            reconnectTimer = null;
+        }
+    }
+
+    function setStatus(state, title, meta) {
+        statusDot.className = "status-dot " + state;
+        statusText.textContent = title;
+        statusMeta.textContent = meta;
+    }
+
+    function addNotification(data) {
+        if (emptyState) {
+            emptyState.remove();
+        }
+
+        totalEvents++;
+        counter.textContent = formatCounter(totalEvents);
+
+        const card = document.createElement("article");
+        card.className = "notification " + safeText(data.level || "info");
+
+        const icon = document.createElement("div");
+        icon.className = "icon";
+        icon.textContent = data.icon || "🔔";
+
+        const content = document.createElement("div");
+        content.className = "content";
+
+        const title = document.createElement("h3");
+        title.textContent = data.title || "Новое уведомление";
+
+        const description = document.createElement("p");
+        description.textContent = data.description || "Описание события отсутствует.";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+
+        meta.appendChild(createPill(data.eventType || "unknown.event"));
+        meta.appendChild(createPill("source: " + (data.source || "unknown")));
+
+        const received = data.receivedAt || new Date().toISOString();
+        meta.appendChild(createPill(formatDate(received)));
+
+        content.appendChild(title);
+        content.appendChild(description);
+        content.appendChild(meta);
+
+        card.appendChild(icon);
+        card.appendChild(content);
+
+        notifications.prepend(card);
+    }
+
+    function createPill(text) {
+        const pill = document.createElement("span");
+        pill.className = "pill";
+        pill.textContent = text;
+        return pill;
+    }
+
+    function formatCounter(count) {
+        if (count === 1) {
+            return "1 событие";
+        }
+
+        if (count > 1 && count < 5) {
+            return count + " события";
+        }
+
+        return count + " событий";
+    }
+
+    function formatDate(value) {
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+
+        return date.toLocaleString("ru-RU", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric"
+        });
+    }
+
+    function safeText(value) {
+        return String(value).replace(/[^a-zA-Z0-9_-]/g, "");
+    }
+
+    connect();
+</script>
+</body>
+</html>

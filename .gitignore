@@ -1,0 +1,8 @@
+/audit-service/target/
+/crowdfunding-rest/target/
+/pcb-api-contract/target/
+/pcb-events-contract/target/
+/grpc-enrichment-client/target/
+/grpc-pcb-analytics-server/target/
+/notification-service/target/
+/pcb-grpc-contract/target/

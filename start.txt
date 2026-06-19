@@ -1,0 +1,5 @@
+mvn -pl grpc-pcb-analytics-server spring-boot:run
+mvn -pl audit-service spring-boot:run
+mvn -pl notification-service spring-boot:run
+mvn -pl grpc-enrichment-client spring-boot:run
+mvn -pl crowdfunding-rest spring-boot:run

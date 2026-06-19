@@ -1,0 +1,94 @@
+type PageInfo {
+    pageNumber: Int!
+    pageSize: Int!
+    totalPages: Int!
+    last: Boolean!
+}
+
+type User {
+    id: ID!
+    firstName: String!
+    lastName: String!
+    email: String
+    shippingAddress: String
+    campaignsCount: Int!
+    campaigns(page: Int = 0, size: Int = 20): CampaignConnection!
+}
+
+type UserConnection {
+    content: [User!]!
+    pageInfo: PageInfo!
+    totalElements: Int!
+}
+
+type Campaign {
+    id: ID!
+    title: String!
+    description: String
+    targetQuantity: Int!
+    currentQuantity: Int!
+    fundingProgress: Float!
+    pricePerUnit: Float!
+    status: String!
+    gerberUrl: String
+    author: User!
+}
+
+type CampaignConnection {
+    content: [Campaign!]!
+    pageInfo: PageInfo!
+    totalElements: Int!
+}
+
+input CampaignFilter {
+    status: String
+    titleSearch: String
+}
+
+input CreateUserInput {
+    firstName: String!
+    lastName: String!
+    email: String
+    shippingAddress: String!
+}
+
+input UpdateUserInput {
+    firstName: String
+    lastName: String
+    email: String
+    shippingAddress: String
+}
+
+input CreateCampaignInput {
+    title: String!
+    description: String
+    targetQuantity: Int!
+    pricePerUnit: Float!
+    gerberUrl: String
+    authorId: ID!
+}
+
+input UpdateCampaignInput {
+    title: String
+    description: String
+    targetQuantity: Int
+    pricePerUnit: Float
+    status: String
+    gerberUrl: String
+}
+
+type Query {
+    user(id: ID!): User
+    users(page: Int = 0, size: Int = 20): UserConnection!
+    campaign(id: ID!): Campaign
+    campaigns(filter: CampaignFilter, page: Int = 0, size: Int = 20): CampaignConnection!
+}
+
+type Mutation {
+    createUser(input: CreateUserInput!): User!
+    updateUser(id: ID!, input: UpdateUserInput!): User!
+    deleteUser(id: ID!): Boolean!
+    createCampaign(input: CreateCampaignInput!): Campaign!
+    updateCampaign(id: ID!, input: UpdateCampaignInput!): Campaign!
+    deleteCampaign(id: ID!): Boolean!
+}

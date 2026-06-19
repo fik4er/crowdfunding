@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+option java_package = "ru.pcb.grpc";
+option java_multiple_files = true;
+
+package pcbanalytics;
+
+service PcbAnalytics {
+  rpc EstimateProduction(EstimateRequest) returns (EstimateResponse);
+}
+
+message EstimateRequest {
+  int64 campaign_id = 1;
+  int32 target_quantity = 2;
+  int32 current_quantity = 3;
+  string gerber_url = 4;
+}
+
+message EstimateResponse {
+  int64 campaign_id = 1;
+  int32 estimated_production_days = 2;
+  string complexity_level = 3;
+}
